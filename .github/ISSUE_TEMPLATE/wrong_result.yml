@@ -1,0 +1,35 @@
+name: Wrong result
+description: libsnag missed a copied library, named the wrong version, or reports something that is none.
+labels: [bug]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - It missed a copied library
+        - It named the wrong version
+        - It reports something that is not a copied library
+    validations:
+      required: true
+  - type: input
+    id: library
+    attributes:
+      label: Library and version
+      placeholder: PHPMailer 5.2.7
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Where the library came from, and the first lines of its main file. Please don't name someone else's project with an open security hole here.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of libsnag
+      description: Shown by `libsnag --version`.
+    validations:
+      required: true

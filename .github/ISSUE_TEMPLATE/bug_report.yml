@@ -1,0 +1,26 @@
+name: Something else is broken
+description: It crashes, hangs or prints something wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What went wrong, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command and what it printed
+      description: Leave out names of folders or customers that should stay private.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: libsnag 0.1.0, PHP 8.4, Windows 11
+    validations:
+      required: true
