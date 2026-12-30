@@ -49,7 +49,7 @@ abstract class ProjectTestCase extends TestCase
     {
         if (is_link($path) || is_file($path)) {
             // Windows removes a link to a folder like a folder.
-            PHP_OS_FAMILY === 'Windows' && is_dir($path) ? rmdir($path) : unlink($path);
+            @unlink($path) || rmdir($path);
 
             return;
         }
