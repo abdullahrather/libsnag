@@ -48,7 +48,8 @@ abstract class ProjectTestCase extends TestCase
     private static function delete(string $path): void
     {
         if (is_link($path) || is_file($path)) {
-            unlink($path);
+            // Windows removes a link to a folder like a folder.
+            PHP_OS_FAMILY === 'Windows' && is_dir($path) ? rmdir($path) : unlink($path);
 
             return;
         }
