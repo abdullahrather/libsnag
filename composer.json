@@ -7,7 +7,10 @@
     "authors": [{"name": "Abdullah Rather", "homepage": "https://abdullahrather.com"}],
     "require": {
         "php": "^8.3",
-        "ext-json": "*"
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "composer/ca-bundle": "^1.5"
     },
     "require-dev": {
         "laravel/pint": "^1.0",

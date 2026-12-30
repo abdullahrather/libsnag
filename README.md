@@ -6,11 +6,25 @@
 
 ![PHP 8.3+](https://img.shields.io/badge/PHP-8.3+-777BB4?logo=php&logoColor=white)
 
-Finds PHP libraries that were copied into a project by hand. `composer audit` and GitHub's alerts only know what is in a lock file, so an old PHPMailer in `lib/` goes unnoticed.
+Finds PHP libraries that were copied into a project by hand and have known security holes. `composer audit` and GitHub's alerts only know what is in a lock file, so an old PHPMailer in `lib/` goes unnoticed.
 
-> **Early days.** It finds the copies and their versions. Looking up the known security holes comes next, then the first release.
+```text
+$ libsnag shop
 
-## Try it
+PHPMailer 5.2.24  4 known holes
+  lib/mail/class.phpmailer.php
+    high      CVE-2021-3603        PHPMailer untrusted code may be run from an overridden addr…  fixed in 6.5.0
+    high      CVE-2021-34551       Remote Code Execution vulnerability in PHPMailer 6.4.1 runn…  fixed in 6.5.0
+    high      CVE-2020-13625       Insufficient output escaping of attachment names in PHPMail…  fixed in 6.1.6
+    high      CVE-2018-19296       Phar object injection in PHPMailer                            fixed in 5.2.27
+  Update to 6.5.0 or newer
+
+1 copied library with 4 known holes in 212 PHP files.
+```
+
+> **Early days.** There is no release yet, and copies of dompdf and phpseclib often have no readable version. Comparing them with the original releases comes next.
+
+## Use
 
 You need PHP 8.3 or newer and Composer. The project you check can be much older: its files are only read, never run.
 
@@ -20,11 +34,19 @@ cd libsnag && composer install
 bin/libsnag path/to/project
 ```
 
+The exit code is 0 when nothing was found, 1 for known holes, and 2 when something could not be checked.
+
+**What leaves your computer:** the names and versions of the libraries found, sent to the public [OSV database](https://osv.dev). No code, no file names.
+
 ## Libraries it knows
 
 PHPMailer, dompdf, TCPDF, mPDF, PHPExcel, PhpSpreadsheet, Smarty, FPDI, HTML Purifier, SimplePie, Swift Mailer, CodeIgniter, Twig, Guzzle and phpseclib.
 
-It recognises them by what is in the file, so a renamed file doesn't matter. When no version is written down, it says so and doesn't guess. For copied JavaScript libraries there is [Retire.js](https://github.com/RetireJS/retire.js).
+It recognises them by what is in the file, so a renamed file doesn't matter. When no version is written down, it says so and doesn't guess.
+
+It can't tell whether someone closed a hole by hand in the copy. Check that before you ignore a finding.
+
+For copied JavaScript libraries there is [Retire.js](https://github.com/RetireJS/retire.js).
 
 ## Contributing
 
