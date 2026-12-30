@@ -25,7 +25,8 @@ final class ComposerFiles
         $vendor = $this->root.substr("/$file", 0, $place);
 
         return in_array($package, $this->packages("$vendor/composer/installed.json"), true)
-            || in_array($package, $this->packages(dirname($vendor).'/composer.lock'), true);
+            || ($place > 0 && basename($vendor) === 'vendor'
+                && in_array($package, $this->packages(dirname($vendor).'/composer.lock'), true));
     }
 
     /** @return list<string> */
