@@ -11,6 +11,5 @@ return array(
     'Libsnag\\' => array($baseDir . '/src'),
     'Database\\Seeders\\' => array($vendorDir . '/laravel/pint/database/seeders'),
     'Database\\Factories\\' => array($vendorDir . '/laravel/pint/database/factories'),
-    'Composer\\CaBundle\\' => array($vendorDir . '/composer/ca-bundle/src'),
     'App\\' => array($vendorDir . '/laravel/pint/app'),
 );

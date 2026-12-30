@@ -26,10 +26,6 @@ class ComposerStaticInit5763ea35354ac3173ba9e9ec98ac3051
             'Database\\Seeders\\' => 17,
             'Database\\Factories\\' => 19,
         ),
-        'C' =>
-        array (
-            'Composer\\CaBundle\\' => 18,
-        ),
         'A' =>
         array (
             'App\\' => 4,
@@ -56,10 +52,6 @@ class ComposerStaticInit5763ea35354ac3173ba9e9ec98ac3051
         'Database\\Factories\\' =>
         array (
             0 => __DIR__ . '/..' . '/laravel/pint/database/factories',
-        ),
-        'Composer\\CaBundle\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/composer/ca-bundle/src',
         ),
         'App\\' =>
         array (

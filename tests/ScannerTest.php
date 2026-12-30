@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Libsnag\Tests;
 
+use Libsnag\Scanner;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class ScannerTest extends ProjectTestCase
@@ -50,6 +51,22 @@ final class ScannerTest extends ProjectTestCase
         $this->write('old/class.phpmailer.php', self::MAILER);
 
         self::assertSame(['phpmailer/phpmailer 5.2.7'], $this->found());
+    }
+
+    #[DataProvider('placesOutsideVendor')]
+    public function test_a_lock_file_covers_only_its_own_vendor_folder(string $lock, string $folder): void
+    {
+        $this->write($lock, '{"packages":[{"name":"phpmailer/phpmailer"}]}');
+        $this->write("shop/$folder/phpmailer/phpmailer/class.phpmailer.php", self::MAILER);
+
+        self::assertCount(1, Scanner::scan("$this->project/shop")->copies);
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function placesOutsideVendor(): iterable
+    {
+        yield 'lock file of the folder above' => ['composer.lock', '.'];
+        yield 'copy in another folder' => ['shop/composer.lock', 'lib'];
     }
 
     public function test_a_vendor_folder_the_lock_file_does_not_name_counts(): void
