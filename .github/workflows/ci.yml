@@ -76,6 +76,7 @@ jobs:
             public function addAddress() {}
           }
           PHP
-          code=0; php libsnag.phar "$RUNNER_TEMP/shop" | tee "$RUNNER_TEMP/out" || code=${PIPESTATUS[0]}
+          code=0; php libsnag.phar "$RUNNER_TEMP/shop" > "$RUNNER_TEMP/out" || code=$?
+          cat "$RUNNER_TEMP/out"
           test "$code" = 1
           grep CVE-2016-10033 "$RUNNER_TEMP/out"
