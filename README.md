@@ -62,6 +62,13 @@ libsnag compares the code of a copy with all releases of the library. Comments, 
 | version as written there | There is no such release to compare with. |
 | version unknown | Nothing fits, and libsnag doesn't guess. |
 
+### How often it is right
+
+Measured on 2026-12-31 with version 0.2.1, on copies that were not used to improve it:
+
+- **96 planted copies**, random releases with other line endings, without comments, with prefixed namespaces, changed by hand, or only the main file: 93 found, and 91 of the 92 versions it named were right. For 7 it named several releases, the right one among them.
+- **120 public projects:** 6 of its 200 finds were false alarms (fixed since), and at least 4 of 191 versions were wrong. Some copies carry no version at all, so there the comparison is the only evidence.
+
 It can't tell whether someone closed a hole by hand in the copy. Check that before you ignore a finding.
 
 For copied JavaScript libraries there is [Retire.js](https://github.com/RetireJS/retire.js).
