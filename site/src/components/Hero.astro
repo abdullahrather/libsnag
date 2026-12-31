@@ -1,0 +1,299 @@
+---
+import NotFound from "@astrojs/starlight/components/Hero.astro";
+import books from "../shelf.json";
+const { id } = Astro.locals.starlightRoute.entry;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const holes = (count: number) => (count === 1 ? "1 known hole" : `${count} known holes`);
+// Spines differ a little, like real ones.
+const sizes = [84, 70, 92, 78, 74, 66, 88, 62, 80];
+---
+
+{
+  id === "404" ? (
+    <NotFound />
+  ) : (
+    <div class="hero not-content">
+      <div class="copy">
+        <h1 id="_top" data-page-title>Find the libraries somebody copied into lib/</h1>
+        <div>
+          <p>An old PHPMailer in a folder is in no lock file, so <code>composer audit</code> and Dependabot say nothing about it. libsnag recognises such copies by their code, works out the version, and tells you which known security holes they have.</p>
+          <div class="command">
+            <code>composer global require abdullahrather/libsnag</code>
+            <button type="button" data-copy="composer global require abdullahrather/libsnag">Copy</button>
+          </div>
+          <p class="links">
+            <a href={`${base}/use/`}>All ways to install and use it</a>
+            <a href={`${base}/github-actions/`}>In GitHub Actions</a>
+          </p>
+        </div>
+      </div>
+      <figure class="shelf" aria-labelledby="shelf-text">
+        <div class="books" role="group" aria-label="Copied libraries">
+          {books.map((book, i) => (
+            <button type="button" class:list={["book", { hole: book.holes, beside: book.holes && books[i + 1]?.holes === 0 }]} style={`--height:${sizes[i]}%;--at:${i}`} aria-pressed={i === 0 ? "true" : "false"} data-book={i}>
+              <b>{book.name}</b>
+              <span>{book.version}</span>
+            </button>
+          ))}
+        </div>
+        <figcaption id="shelf-text">
+          <span class="path">lib/</span> Nine libraries, copied by hand. The ones that lean have known holes. Pick one.
+        </figcaption>
+        <div class="cards" aria-live="polite">
+          {books.map((book, i) => (
+            <dl hidden={i !== 0} data-card={i}>
+              <div>
+                <dt>{book.name} {book.version}</dt>
+                <dd class:list={[{ hole: book.holes }]}>{book.holes ? holes(book.holes) : "No known holes"}</dd>
+              </div>
+              <div>
+                <dt>The worst one</dt>
+                <dd>{book.worst ? <><code>{book.worst.id}</code> {book.worst.summary}</> : "Nothing to do here."}</dd>
+              </div>
+              <div>
+                <dt>What to do</dt>
+                <dd>{book.update ? `Update to ${book.update} or newer.` : book.holes ? "Not every hole has a fixed release. Replace the library." : "Keep it."}</dd>
+              </div>
+            </dl>
+          ))}
+        </div>
+      </figure>
+    </div>
+  )
+}
+
+<script>
+  const books = document.querySelectorAll<HTMLElement>("[data-book]");
+  const cards = document.querySelectorAll<HTMLElement>("[data-card]");
+  for (const book of books) {
+    book.addEventListener("click", () => {
+      for (const other of books) other.setAttribute("aria-pressed", String(other === book));
+      for (const card of cards) card.hidden = card.dataset.card !== book.dataset.book;
+    });
+  }
+  const button = document.querySelector<HTMLButtonElement>("[data-copy]");
+  button?.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(button.dataset.copy!);
+    button.textContent = "Copied";
+    setTimeout(() => (button.textContent = "Copy"), 1500);
+  });
+</script>
+
+<style>
+  .hero {
+    margin-block: clamp(0.5rem, 3vw, 2rem) 4rem;
+  }
+  .copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+    align-items: end;
+  }
+  h1 {
+    font-size: clamp(2.35rem, 5vw, 4.1rem);
+    font-stretch: 112%;
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    color: var(--sl-color-white);
+    text-wrap: balance;
+  }
+  .copy p {
+    max-width: 34rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--sl-color-gray-2);
+    text-wrap: pretty;
+  }
+  .copy p code {
+    font: 0.9375em ui-monospace, monospace;
+    color: var(--sl-color-white);
+  }
+  .command {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 1.5rem;
+    padding: 0.35rem 0.35rem 0.35rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--sl-color-white);
+  }
+  .command code {
+    min-width: 0;
+    overflow-x: auto;
+    font: 500 clamp(0.75rem, 1.02vw, 0.875rem)/1.5 ui-monospace, monospace;
+    white-space: nowrap;
+  }
+  .command button {
+    padding: 0.45rem 0.85rem;
+    border: 0;
+    border-radius: 0.3rem;
+    background: var(--violet-strong);
+    color: #fff;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .command button:hover {
+    background: var(--violet-hover);
+  }
+  .copy .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1rem;
+    font-size: 1rem;
+  }
+  .links a {
+    color: var(--sl-color-white);
+    text-decoration-color: var(--violet);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+  .shelf {
+    margin: clamp(2.5rem, 6vw, 4.5rem) 0 0;
+  }
+  .books {
+    display: flex;
+    align-items: end;
+    gap: clamp(0.3rem, 1.2vw, 1rem);
+    height: clamp(15rem, 34vw, 23rem);
+    padding-inline: clamp(0.25rem, 2vw, 1.5rem);
+    border-bottom: 0.75rem solid var(--board);
+  }
+  .book {
+    --lean: 0deg;
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--height);
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 0;
+    border: 0;
+    border-radius: 0.2rem 0.2rem 0 0;
+    background: var(--spine);
+    color: var(--spine-ink);
+    font: inherit;
+    writing-mode: vertical-rl;
+    cursor: pointer;
+    transform: rotate(var(--lean));
+    transform-origin: 100% 100%;
+    transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), translate 0.2s;
+  }
+  .book.hole {
+    --lean: 5deg;
+    background: var(--violet);
+    color: #fff;
+    animation: lean 0.7s calc(0.3s + var(--at) * 0.13s) cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  }
+  /* Room for the top of a book that leans towards one that stands. */
+  .book.beside {
+    margin-right: clamp(0.35rem, 1.9vw, 1.5rem);
+  }
+  @keyframes lean {
+    from {
+      background: var(--spine);
+      color: var(--spine-ink);
+      transform: none;
+    }
+  }
+  .book b {
+    font-size: clamp(0.95rem, 2vw, 1.5rem);
+    font-stretch: 80%;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .book span {
+    font-size: clamp(0.8125rem, 1.2vw, 0.9375rem);
+    font-stretch: 85%;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .book:hover,
+  .book[aria-pressed="true"] {
+    translate: 0 -0.75rem;
+  }
+  .book[aria-pressed="true"] {
+    box-shadow: 0 0 0 3px var(--sl-color-black), 0 0 0 5px var(--sl-color-white);
+  }
+  :is(.book, .command button, .links a):focus-visible {
+    outline: 3px solid var(--sl-color-white);
+    outline-offset: 5px;
+  }
+  figcaption {
+    margin-top: 0.9rem;
+    color: var(--sl-color-gray-2);
+    line-height: 1.5;
+  }
+  .path {
+    margin-inline-end: 0.5rem;
+    font-family: ui-monospace, monospace;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .cards {
+    display: grid;
+    margin-top: 1.5rem;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1.2fr);
+    gap: 1rem 2.5rem;
+    min-height: 6.5rem;
+    margin: 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  dl[hidden] {
+    display: none;
+  }
+  dt {
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+  dd {
+    margin: 0.25rem 0 0;
+    line-height: 1.55;
+    color: var(--sl-color-gray-2);
+    overflow-wrap: anywhere;
+  }
+  dd.hole {
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
+  }
+  dd code {
+    font-family: ui-monospace, monospace;
+    font-size: 0.9375em;
+    white-space: nowrap;
+  }
+  @media (max-width: 60rem) {
+    .copy,
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    dl {
+      min-height: 17rem;
+      align-content: start;
+    }
+  }
+  @media (max-width: 40rem) {
+    .book.hole {
+      --lean: 3deg;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .book,
+    .book.hole {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>

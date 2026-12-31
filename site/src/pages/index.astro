@@ -1,0 +1,133 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { table } from "../pages";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const report = `$ libsnag shop
+
+PHPMailer 5.2.24  4 known holes
+  lib/mail/class.phpmailer.php  (same code as the release)
+    high      CVE-2021-3603        PHPMailer untrusted code may be run from an overridden addr…  fixed in 6.5.0
+    high      CVE-2021-34551       Remote Code Execution vulnerability in PHPMailer 6.4.1 runn…  fixed in 6.5.0
+    high      CVE-2020-13625       Insufficient output escaping of attachment names in PHPMail…  fixed in 6.1.6
+    high      CVE-2018-19296       Phar object injection in PHPMailer                            fixed in 5.2.27
+  Update to 6.5.0 or newer
+
+1 copied library with 4 known holes in 212 PHP files.`;
+const measured = table("docs/accuracy.md", "| What was measured | Result |").map(([what, result]) => ({ what, percent: result!.split(" (")[0]!, count: /\((.+)\)/.exec(result!)![1] }));
+const uses = [
+  { title: "Before you take over an old project", text: "One command shows what lies in its folders. The code is only read, never run.", page: "use" },
+  { title: "On every pull request", text: "The GitHub Action fails for known holes, comments, and fills the Security tab.", page: "github-actions" },
+  { title: "After you fixed a copy by hand", text: "Note the hole with a reason, and it no longer counts.", page: "exceptions" },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Find copied PHP libraries with known holes",
+    description: "libsnag finds PHP libraries that were copied into a project by hand and have known security holes, such as an old PHPMailer in lib/ that no lock file knows.",
+    template: "splash",
+    hero: {},
+    editUrl: false,
+  }}
+>
+  <h2 id="report">What you get</h2>
+  <p>The version, how sure it is, the holes with the worst first, and the release that closes them all.</p>
+  <div class="report not-content" tabindex="0" role="region" aria-label="An example report"><pre>{report}</pre></div>
+
+  <h2 id="measured">How often it is right</h2>
+  <dl class="measured not-content">
+    {
+      measured.map(({ what, percent, count }) => (
+        <div>
+          <dd>{percent}</dd>
+          <dt>
+            {what} <small>{count}</small>
+          </dt>
+        </div>
+      ))
+    }
+  </dl>
+  <p>Measured on copies that were not used to improve it. <a href={`${base}/accuracy/`}>How I measured, and what the figures don't show</a></p>
+
+  <h2 id="uses">When it helps</h2>
+  <ul class="uses not-content">
+    {
+      uses.map(({ title, text, page }) => (
+        <li>
+          <a href={`${base}/${page}/`}>{title}</a>
+          <p>{text}</p>
+        </li>
+      ))
+    }
+  </ul>
+</StarlightPage>
+
+<style>
+  h2 {
+    margin-top: 4.5rem;
+  }
+  .report {
+    margin-top: 1.5rem;
+    overflow-x: auto;
+    border-radius: 0.5rem;
+    background: #17191c;
+    color: #dcdfe3;
+    border: 1px solid var(--line);
+  }
+  .report:focus-visible {
+    outline: 3px solid var(--violet);
+    outline-offset: 3px;
+  }
+  pre {
+    width: max-content;
+    margin: 0;
+    padding: 1.5rem;
+    font: 0.875rem/1.65 ui-monospace, monospace;
+  }
+  .measured {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 2rem;
+    margin-block: 1.5rem;
+  }
+  .measured dd {
+    margin: 0;
+    font-size: 2.5rem;
+    font-stretch: 85%;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--sl-color-white);
+    font-variant-numeric: tabular-nums;
+  }
+  .measured dt {
+    margin-top: 0.4rem;
+    line-height: 1.5;
+    color: var(--sl-color-gray-2);
+  }
+  .measured small {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--sl-color-gray-3);
+  }
+  .uses {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 2rem;
+    padding: 0;
+    margin-top: 1.5rem;
+    list-style: none;
+  }
+  .uses a {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+    text-decoration-color: var(--violet);
+    text-underline-offset: 0.3em;
+  }
+  .uses p {
+    margin-top: 0.5rem;
+    line-height: 1.6;
+    color: var(--sl-color-gray-2);
+  }
+</style>
