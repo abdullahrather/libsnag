@@ -26,6 +26,7 @@ final class LibrariesTest extends ProjectTestCase
     {
         $mailer = "<?php\nclass PHPMailer {\n  var \$Version = \"1.73\";\n  function AddAddress(\$a) {}\n}";
         yield 'PHPMailer 1' => ['phpmailer/phpmailer 1.73', ['class.phpmailer.php' => $mailer]];
+        yield 'PHPMailer, a candidate for a release' => ['phpmailer/phpmailer 2.0.0rc3', ['m.php' => str_replace('1.73', '2.0.0 rc3', $mailer)]];
         yield 'PHPMailer in a renamed file' => ['phpmailer/phpmailer 1.73', ['inc/mail5.inc' => $mailer]];
         yield 'PHPMailer with Windows line endings' => ['phpmailer/phpmailer 1.73', ['m.php' => str_replace("\n", "\r\n", $mailer)]];
         yield 'PHPMailer 6 on one line' => ['phpmailer/phpmailer 6.0.5', ['m.php' => "<?php\n namespace PHPMailer\\PHPMailer; use Exception; class PHPMailer { const VERSION = '6.0.5'; public function addAddress(\$a) {} }"]];
@@ -51,7 +52,7 @@ final class LibrariesTest extends ProjectTestCase
             'src/Fpdi.php' => "<?php\nnamespace setasign\\Fpdi;\nclass Fpdi extends FpdfTpl\n{\n    use FpdiTrait;\n    const VERSION = '2.1.1';\n}",
             'src/Tcpdf/Fpdi.php' => "<?php\nnamespace setasign\\Fpdi\\Tcpdf;\nclass Fpdi extends \\TCPDF\n{\n    use FpdiTrait;\n    const VERSION = '2.1.1';\n}",
         ]];
-        yield 'HTML Purifier' => ['ezyang/htmlpurifier 4.10.0', ['HTMLPurifier.php' => "<?php\nclass HTMLPurifier\n{\n    public \$version = '4.10.0';\n    const VERSION = '4.10.0';\n    public function purify(\$h) {}\n}"]];
+        yield 'HTML Purifier' => ['ezyang/htmlpurifier 4.10.0', ['HTMLPurifier.php' => "<?php\nclass HTMLPurifier\n{\n    public \$version = '4.10.0';\n    const VERSION = '4.10.0';\n    public function purify(\$h) {}\n    protected function parts() { return new HTMLPurifier_Generator(); }\n}"]];
         yield 'SimplePie' => ['simplepie/simplepie 1.3.1', ['simplepie.inc' => "<?php\ndefine('SIMPLEPIE_VERSION', '1.3.1');\nclass SimplePie\n{\n\tpublic function set_feed_url(\$u) {}\n}"]];
         yield 'SimplePie 1.0' => ['simplepie/simplepie ?', ['simplepie.php' => "<?php\nclass SimplePie {\n\tvar \$version = '1.0 Beta';\n\tfunction feed_url(\$url) {}\n}"]];
         yield 'Swift Mailer' => ['swiftmailer/swiftmailer 4.2.0', ['s/lib/classes/Swift.php' => "<?php\nabstract class Swift {\n  public static function registerAutoload() {}\n}", 's/VERSION' => "Swift-4.2.0-DEV\n"]];
@@ -93,6 +94,9 @@ final class LibrariesTest extends ProjectTestCase
         yield 'an own Environment class' => ["<?php\nnamespace Shop;\nclass Environment\n{\n    const VERSION = '1.2.3';\n}"];
         yield 'an own Spreadsheet class' => ["<?php\nnamespace Shop;\nclass Spreadsheet\n{\n    public function createSheet() {}\n}"];
         yield 'an own Smarty class' => ["<?php\nclass Smarty extends Template_Lite{\n    function Smarty() {}\n}"];
+        yield 'a wrapper around HTML Purifier' => ["<?php\nclass HtmlPurifier\n{\n    public static function purify(\$html) { return (new \\HTMLPurifier(\\HTMLPurifier_Config::createDefault()))->purify(\$html); }\n}"];
+        yield 'a stand-in for mPDF' => ["<?php\nclass mpdf\n{\n    public function WriteHTML(\$h) { file_put_contents(\$this->file, \$h); }\n}"];
+        yield 'Crypt_RSA of PEAR' => ["<?php\nclass Crypt_RSA extends Crypt_RSA_ErrorHandler\n{\n    function encrypt() { return \$this->pushError('', CRYPT_RSA_ERROR_NO_KEY); }\n}"];
         yield 'a class that is only mentioned' => ["<?php\n// class PHPMailer has a function addAddress\n\$Version = '5.2.7';"];
     }
 }

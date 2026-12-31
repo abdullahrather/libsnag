@@ -7,7 +7,7 @@ namespace Libsnag;
 /** How to recognise one library and where its version is written down. */
 final readonly class Library
 {
-    private const string VERSION = 'v?(\d+(?:\.\d+){1,3}(?:-?(?:alpha|beta|rc|pl)\.?\d*)?)';
+    private const string VERSION = 'v?(\d+(?:\.\d+){1,3}(?:-?(?:alpha|beta|rc|pl)\.?\d*| (?:beta|rc) ?\d*)?)';
 
     /**
      * @param  list<string>  $classes  names of its main class; empty if it has none and the signs are enough
@@ -84,6 +84,6 @@ final readonly class Library
     {
         $found = preg_match('~'.str_replace('{v}', self::VERSION, $pattern).'~im', $text, $match);
 
-        return $found === 1 && isset($match[1]) ? $match[1] : null;
+        return $found === 1 && isset($match[1]) ? str_replace(' ', '', $match[1]) : null;
     }
 }

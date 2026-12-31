@@ -23,7 +23,7 @@ final class Libraries
                 versions: ['^//\s*Version\s*:\s*{v}', '\$tcpdf_version\s*=\s*\'{v}', '@version\s+{v}']),
 
             new Library('mpdf/mpdf', 'mPDF', ['mPDF'], ['Mpdf.php', 'mpdf.php'],
-                signs: ['function WriteHTML\b'],
+                signs: ['function WriteHTML\b', 'mPDF_VERSION|const VERSION\b'],
                 versions: ['mPDF_VERSION\'\s*,\s*\'{v}', 'const VERSION\s*=\s*\'{v}']),
 
             new Library('phpoffice/phpexcel', 'PHPExcel', ['PHPExcel'], ['PHPExcel.php'],
@@ -45,7 +45,7 @@ final class Libraries
                 versions: ['const VERSION\s*=\s*\'{v}', 'FPDI_VERSION\'\s*,\s*\'{v}', 'FPDI - Version {v}']),
 
             new Library('ezyang/htmlpurifier', 'HTML Purifier', ['HTMLPurifier'], ['HTMLPurifier.php'],
-                signs: ['function purify\b'],
+                signs: ['function purify\b', 'HTMLPurifier_(Lexer|Generator|Strategy)'],
                 versions: ['const VERSION\s*=\s*\'{v}', '\$version\s*=\s*\'{v}']),
 
             new Library('simplepie/simplepie', 'SimplePie', ['SimplePie'], ['SimplePie.php', 'simplepie.inc'],
@@ -74,7 +74,7 @@ final class Libraries
                 versionFiles: ['src/ClientInterface.php' => '../CHANGELOG.md']),
 
             new Library('phpseclib/phpseclib', 'phpseclib', ['Crypt_RSA', 'RSA'], ['RSA.php'],
-                signs: ['class Crypt_RSA\b|^namespace (\w+\\\\)*phpseclib3?\\\\Crypt;', 'phpseclib|CRYPT_RSA_'],
+                signs: ['class Crypt_RSA\b|^namespace (\w+\\\\)*phpseclib3?\\\\Crypt;', '^namespace |CRYPT_RSA_ENCRYPTION_'],
                 versionFiles: ['phpseclib/Crypt/RSA.php' => '../../CHANGELOG.md']),
         ];
     }
