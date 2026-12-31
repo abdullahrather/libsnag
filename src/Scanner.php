@@ -74,13 +74,9 @@ final class Scanner
             return;
         }
         $this->files++;
-        preg_match_all('/^(?:<\?php)?[ \t]*(?:(?:final|abstract|readonly)\s+)*(?:class|interface)\s+(\w+)/im', $code, $match);
-        $classes = array_map(strtolower(...), $match[1]);
-
+        $laidOut = null;
         foreach ($this->libraries as $library) {
-            $candidate = $library->classes === []
-                || array_intersect(array_map(strtolower(...), $library->classes), $classes) !== [];
-            if (! $candidate || ! $library->matches($code)) {
+            if (! $library->mayBeIn($code) || ! $library->matches($laidOut ??= self::layOut($code))) {
                 continue;
             }
             if ($this->composer->installed($library->package, $path)) {
@@ -90,5 +86,21 @@ final class Scanner
                 $this->copies[] = new Copy($library, $path, Releases::identify($library, $file, $code, $library->version($code, $file)));
             }
         }
+    }
+
+    /** The code without comments and with one statement per line, because some copies are squeezed onto one line. */
+    private static function layOut(string $code): string
+    {
+        $text = '';
+        foreach (@token_get_all($code) as $token) {
+            $text .= match (true) {
+                ! is_array($token) => in_array($token, [';', '{', '}'], true) ? "$token\n" : $token,
+                $token[0] === T_OPEN_TAG => "\n",
+                in_array($token[0], [T_COMMENT, T_DOC_COMMENT, T_WHITESPACE], true) => str_ends_with($text, "\n") || str_ends_with($text, ' ') ? '' : ' ',
+                default => $token[1],
+            };
+        }
+
+        return $text;
     }
 }

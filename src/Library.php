@@ -26,7 +26,23 @@ final readonly class Library
         public array $versionFiles = [],
     ) {}
 
+    /** A quick look, so that not every file has to be taken apart. */
+    public function mayBeIn(string $code): bool
+    {
+        return $this->classes === []
+            ? $this->hasSigns($code)
+            : preg_match('/\b(?:class|interface)\s+(?:'.implode('|', $this->classes).')\b/i', $code) === 1;
+    }
+
+    /** @param  string  $code  one statement per line, without comments */
     public function matches(string $code): bool
+    {
+        $class = '/^(?:(?:final|abstract|readonly) +)*(?:class|interface) +(?:'.implode('|', $this->classes).')\b/im';
+
+        return ($this->classes === [] || preg_match($class, $code) === 1) && $this->hasSigns($code);
+    }
+
+    private function hasSigns(string $code): bool
     {
         foreach ($this->signs as $sign) {
             if (preg_match("~$sign~im", $code) !== 1) {
@@ -51,7 +67,11 @@ final readonly class Library
             }
             $path = dirname($file)."/$versionFile";
             $text = is_file($path) ? (string) file_get_contents($path, length: 5000) : '';
-            $pattern = str_ends_with($versionFile, '.md') ? '^#+ *\[?{v}' : '^[^\n]{0,40}?\b{v}';
+            $pattern = match (pathinfo($versionFile, PATHINFO_EXTENSION)) {
+                'md' => '^#+ *\[?{v}',
+                'txt' => '^[\d-]+ \({v}\)',
+                default => '^[^\n]{0,40}?\b{v}',
+            };
             if (($version = self::find($pattern, $text)) !== null) {
                 return $version;
             }
