@@ -1,0 +1,17 @@
+name: Try the action
+on:
+  pull_request:
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: write
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          folder: shop
+          security-tab: true
+          comment: true
