@@ -1,0 +1,62 @@
+name: New releases
+
+# Once a week: builds the fingerprints again and proposes a pull request when one of the libraries has a new release.
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: new-releases
+
+jobs:
+  fingerprints:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # the branch
+      pull-requests: write # the pull request
+      actions: write # starting CI on it
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: chore/new-releases
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: composer install --no-dev --no-interaction --no-progress
+      - run: php -d memory_limit=1G tools/fingerprints.php "$RUNNER_TEMP/sources"
+
+      - name: Keep only lists with a new release
+        run: |
+          for file in data/*.json; do
+            if [ "$(git show "HEAD:$file" | jq -c .versions)" = "$(jq -c .versions "$file")" ]; then
+              git checkout -- "$file"
+            else
+              jq -r --arg file "$file" --argjson old "$(git show "HEAD:$file" | jq -c .versions)" \
+                '"- `\($file)`: \(.versions - $old | join(", "))"' "$file" >> "$RUNNER_TEMP/new"
+            fi
+          done
+          if [ -f "$RUNNER_TEMP/new" ]; then cat "$RUNNER_TEMP/new"; else echo "No new releases."; fi
+
+      - name: Propose them
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git commit -am 'chore: add the fingerprints of new releases'
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --json number --jq '.[].number')" ]; then
+            gh pr create --head "$BRANCH" --title 'chore: add the fingerprints of new releases' --body-file "$RUNNER_TEMP/new"
+          else
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/new"
+          fi
+          # A pull request opened by a workflow doesn't start CI by itself.
+          gh workflow run ci.yml --ref "$BRANCH"
