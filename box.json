@@ -1,0 +1,7 @@
+{
+    "main": "bin/libsnag",
+    "output": "libsnag.phar",
+    "files": ["LICENSE"],
+    "force-autodiscovery": true,
+    "exclude-composer-files": false
+}

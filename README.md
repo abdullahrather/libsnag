@@ -1,6 +1,7 @@
 # libsnag
 
 [![CI](https://github.com/abdullahrather/libsnag/actions/workflows/ci.yml/badge.svg)](https://github.com/abdullahrather/libsnag/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/abdullahrather/libsnag)](https://github.com/abdullahrather/libsnag/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/abdullahrather/libsnag)](./LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/abdullahrather/libsnag)](https://github.com/abdullahrather/libsnag/commits/main)
 
@@ -22,16 +23,15 @@ PHPMailer 5.2.24  4 known holes
 1 copied library with 4 known holes in 212 PHP files.
 ```
 
-> **Early days.** There is no release yet, and copies of dompdf and phpseclib often have no readable version. Comparing them with the original releases comes next.
+> **Early days.** Copies of dompdf and phpseclib often have no readable version yet. Comparing them with the original releases comes next.
 
 ## Use
 
-You need PHP 8.3 or newer and Composer. The project you check can be much older: its files are only read, never run.
+You need PHP 8.3 or newer. The project you check can be much older: its files are only read, never run.
 
 ```bash
-git clone https://github.com/abdullahrather/libsnag.git
-cd libsnag && composer install
-bin/libsnag path/to/project
+curl -LO https://github.com/abdullahrather/libsnag/releases/latest/download/libsnag.phar
+php libsnag.phar path/to/project
 ```
 
 The exit code is 0 when nothing was found, 1 for known holes, and 2 when something could not be checked.

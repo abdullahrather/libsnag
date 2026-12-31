@@ -1,0 +1,78 @@
+name: Release
+
+# Every pull request merged into main becomes a version: a tag, which Packagist follows, and a GitHub release with the PHAR.
+#   no label            -> patch  (0.1.0 -> 0.1.1)
+#   label release:minor -> minor  (0.1.1 -> 0.2.0)
+#   label release:major -> major  (0.9.0 -> 1.0.0)
+#   label skip-release  -> no release (Dependabot is skipped by itself)
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # the tag and the release
+      pull-requests: read # the labels
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Work out the next version
+        id: version
+        run: |
+          bump=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '
+            if length == 0 or .[0].user.login == "dependabot[bot]" then "none"
+            else [.[0].labels[].name] |
+              if index("skip-release") then "none"
+              elif index("release:major") then "major"
+              elif index("release:minor") then "minor"
+              else "patch" end
+            end')
+          latest=$(git tag --list 'v*.*.*' --sort=-v:refname | head -n1)
+          IFS=. read -r major minor patch <<< "${latest#v}"
+          case "$bump" in
+            major) next="$((major + 1)).0.0" ;;
+            minor) next="$major.$((minor + 1)).0" ;;
+            patch) next="$major.$minor.$((patch + 1))" ;;
+            *) echo "No release for this one."; exit 0 ;;
+          esac
+          if [ -z "$latest" ]; then next="0.1.0"; fi
+          echo "${latest:-first version} -> $next"
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+
+      - uses: shivammathur/setup-php@v2
+        if: steps.version.outputs.next
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: box
+
+      - name: Build the PHAR
+        if: steps.version.outputs.next
+        env:
+          COMPOSER_ROOT_VERSION: ${{ steps.version.outputs.next }}
+        run: |
+          composer install --no-dev --no-interaction --no-progress --classmap-authoritative
+          box compile --no-interaction
+          test "$(php libsnag.phar --version)" = "libsnag $COMPOSER_ROOT_VERSION"
+          php libsnag.phar src
+
+      - name: Tag and GitHub release
+        if: steps.version.outputs.next
+        env:
+          NEXT: ${{ steps.version.outputs.next }}
+        run: gh release create "v$NEXT" libsnag.phar --target "$GITHUB_SHA" --title "v$NEXT" --generate-notes
