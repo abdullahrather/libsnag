@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: abdullahrather/libsnag@v0
+      - uses: abdullahrather/libsnag@v1
         with:
           security-tab: true
           comment: true
