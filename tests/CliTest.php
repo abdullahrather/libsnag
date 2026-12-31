@@ -5,9 +5,15 @@ declare(strict_types=1);
 namespace Libsnag\Tests;
 
 use Libsnag\Cli;
+use Libsnag\Osv;
+use RuntimeException;
 
 final class CliTest extends ProjectTestCase
 {
+    private const string HOLE = '{"vulns":[{"id":"GHSA-1","aliases":["CVE-2016-1"],"summary":"Remote code execution","database_specific":{"severity":"CRITICAL"},"affected":[{"package":{"name":"phpmailer/phpmailer"},"ranges":[{"events":[{"introduced":"0"},{"fixed":"5.2.18"}]}]}]}]}';
+
+    private string $answer = '{}';
+
     /** @return array{int, string, string} exit code, output, errors */
     private function run_cli(string ...$arguments): array
     {
@@ -15,20 +21,75 @@ final class CliTest extends ProjectTestCase
         $err = fopen('php://memory', 'w+');
         self::assertIsResource($out);
         self::assertIsResource($err);
-        $code = (new Cli($out, $err))->run(array_values($arguments));
+        $code = (new Cli($out, $err, new Osv(fn (): string => $this->answer !== '' ? $this->answer : throw new RuntimeException('No network.'))))->run(array_values($arguments));
 
         return [$code, (string) stream_get_contents($out, offset: 0), (string) stream_get_contents($err, offset: 0)];
     }
 
-    public function test_lists_the_copies(): void
+    private function add_mailer(string $file, string $version = '5.2.7'): void
     {
-        $this->write('lib/m.php', "<?php\nclass PHPMailer {\n  public \$Version = '5.2.7';\n  public function addAddress(\$a) {}\n}");
+        $this->write($file, "<?php\nclass PHPMailer {\n  public \$Version = '$version';\n  public function addAddress(\$a) {}\n}");
+    }
+
+    public function test_known_holes_lead_to_exit_code_1(): void
+    {
+        $this->add_mailer('lib/m.php');
+        $this->add_mailer('old/m.php');
+        $this->answer = self::HOLE;
 
         [$code, $out, $err] = $this->run_cli($this->project);
 
-        self::assertSame(0, $code);
-        self::assertStringContainsString('PHPMailer 5.2.7  lib/m.php', $out);
+        self::assertSame(1, $code);
+        self::assertSame(<<<'TEXT'
+            PHPMailer 5.2.7  1 known hole
+              lib/m.php
+              old/m.php
+                critical  CVE-2016-1           Remote code execution                                         fixed in 5.2.18
+              Update to 5.2.18 or newer
+
+            2 copied libraries with 1 known hole in 2 PHP files.
+
+            TEXT, $out);
         self::assertSame('', $err);
+    }
+
+    public function test_a_library_without_known_holes_is_fine(): void
+    {
+        $this->add_mailer('lib/m.php', '7.0.0');
+
+        [$code, $out] = $this->run_cli($this->project);
+
+        self::assertSame(0, $code);
+        self::assertStringContainsString('PHPMailer 7.0.0  no known holes', $out);
+    }
+
+    public function test_an_unknown_version_is_said_openly(): void
+    {
+        $this->add_mailer('lib/m.php', 'x');
+        $this->answer = self::HOLE;
+
+        [$code, $out] = $this->run_cli($this->project);
+
+        self::assertSame(0, $code);
+        self::assertStringContainsString('PHPMailer (version unknown)  no version found', $out);
+    }
+
+    public function test_without_the_database_it_never_says_all_is_well(): void
+    {
+        $this->add_mailer('lib/m.php');
+        $this->answer = '';
+
+        [$code, $out, $err] = $this->run_cli($this->project);
+
+        self::assertSame(2, $code);
+        self::assertStringContainsString('PHPMailer 5.2.7  not looked up', $out);
+        self::assertStringContainsString('1 could not be looked up.', $out);
+        self::assertStringContainsString('No network.', $err);
+    }
+
+    public function test_an_empty_project(): void
+    {
+        self::assertSame([0, "No copied libraries that libsnag knows in 0 PHP files.\n", ''], $this->run_cli($this->project));
     }
 
     public function test_file_names_cannot_control_the_terminal(): void
@@ -36,7 +97,7 @@ final class CliTest extends ProjectTestCase
         if (PHP_OS_FAMILY === 'Windows') {
             self::markTestSkipped('Windows does not allow such file names.');
         }
-        $this->write("a\e[2Jb.php", "<?php\nclass PHPMailer {\n  public \$Version = '5.2.7';\n  public function addAddress(\$a) {}\n}");
+        $this->add_mailer("a\e[2Jb.php");
 
         self::assertStringContainsString('a?[2Jb.php', $this->run_cli($this->project)[1]);
     }

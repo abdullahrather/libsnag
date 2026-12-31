@@ -9,7 +9,7 @@ use Composer\InstalledVersions;
 final readonly class Cli
 {
     private const string HELP = <<<'TEXT'
-        Finds PHP libraries that were copied into a project by hand.
+        Finds PHP libraries that were copied into a project by hand and have known security holes.
 
         Usage: libsnag [folder]
 
@@ -17,13 +17,17 @@ final readonly class Cli
           -h, --help     show this help
           -V, --version  show the version
 
+        Exit code: 0 nothing found, 1 known holes found, 2 something could not be checked.
+
+        Only the names and versions of libraries are sent to the public database osv.dev.
+
         TEXT;
 
     /**
      * @param  resource  $out
      * @param  resource  $err
      */
-    public function __construct(private mixed $out, private mixed $err) {}
+    public function __construct(private mixed $out, private mixed $err, private Osv $osv = new Osv, private bool $colours = false) {}
 
     /** @param list<string> $arguments */
     public function run(array $arguments): int
@@ -50,28 +54,19 @@ final readonly class Cli
             return $this->fail("There is no folder \"$folder\".");
         }
 
-        $result = Scanner::scan($folder);
-        foreach ($result->copies as $copy) {
-            fwrite($this->out, self::plain(sprintf("%s %s  %s\n", $copy->library->name, $copy->version ?? '(version unknown)', $copy->file)));
-        }
-        fwrite($this->out, sprintf("%d copied libraries in %d PHP files, %d more managed by Composer.\n", count($result->copies), $result->files, $result->managed));
-        if ($result->unreadable !== []) {
-            return $this->fail('Could not read: '.implode(', ', $result->unreadable));
+        $report = Report::of(Scanner::scan($folder), $this->osv);
+        fwrite($this->out, $report->text($this->colours));
+        foreach ($report->errors as $error) {
+            $this->fail($error);
         }
 
-        return 0;
+        return $report->errors !== [] ? 2 : ($report->holes() > 0 ? 1 : 0);
     }
 
     private function fail(string $message): int
     {
-        fwrite($this->err, self::plain("$message\n"));
+        fwrite($this->err, Report::plain($message)."\n");
 
         return 2;
-    }
-
-    /** File names come from the project, so they must not be able to control the terminal. */
-    private static function plain(string $text): string
-    {
-        return (string) preg_replace('/[^\P{C}\n]/u', '?', mb_scrub($text));
     }
 }
