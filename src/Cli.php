@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Libsnag;
 
 use Composer\InstalledVersions;
+use RuntimeException;
 
 final readonly class Cli
 {
@@ -61,7 +62,12 @@ final readonly class Cli
             return $this->fail("There is no folder \"$folder\".");
         }
 
-        $report = Report::of(Scanner::scan($folder), $this->osv);
+        try {
+            $exceptions = Exceptions::in($folder);
+        } catch (RuntimeException $e) {
+            return $this->fail($e->getMessage());
+        }
+        $report = Report::of(Scanner::scan($folder), $this->osv, $exceptions);
         fwrite($this->out, match ($format) {
             'json' => Export::json($report),
             'sarif' => Export::sarif($report, $folder, self::version()),

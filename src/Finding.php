@@ -10,10 +10,12 @@ final readonly class Finding
     /**
      * @param  non-empty-list<Copy>  $copies
      * @param  list<Vulnerability>|null  $holes  the worst first; null if they could not be looked up
+     * @param  array<string, string>  $ignored  hole => why it doesn't matter in these copies
      */
     public function __construct(
         public array $copies,
         public ?array $holes,
+        public array $ignored = [],
     ) {}
 
     public function name(): string

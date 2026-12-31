@@ -26,10 +26,12 @@ final class Export
                     'explanation' => $copy->identity->explanation(),
                 ], $finding->copies),
                 'holes' => $finding->holes,
+                'ignored' => (object) $finding->ignored,
                 'updateTo' => $finding->update(),
             ], $report->findings),
             'phpFiles' => $report->scan->files,
             'managedByComposer' => $report->scan->managed,
+            'unusedExceptions' => $report->unused,
             'errors' => $report->errors,
         ]);
     }

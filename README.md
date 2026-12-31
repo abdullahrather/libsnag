@@ -71,7 +71,21 @@ Measured on 2026-12-31 with version 0.2.1, on copies that were not used to impro
 - **96 planted copies**, random releases with other line endings, without comments, with prefixed namespaces, changed by hand, or only the main file: 93 found, and 91 of the 92 versions it named were right. For 7 it named several releases, the right one among them.
 - **120 public projects:** 6 of its 200 finds were false alarms (fixed since), and at least 4 of 191 versions were wrong. Some copies carry no version at all, so there the comparison is the only evidence.
 
-It can't tell whether someone closed a hole by hand in the copy. Check that before you ignore a finding.
+It can't tell whether someone closed a hole by hand in the copy.
+
+## Holes you have dealt with
+
+Put a `libsnag.json` into the folder you check. Every entry needs a reason; `file` is a file or a folder, and without it the entry counts everywhere.
+
+```json
+{
+    "ignore": [
+        {"hole": "CVE-2021-3603", "file": "lib/mail", "reason": "Fixed by hand, see commit 4f2a9c1"}
+    ]
+}
+```
+
+The report still shows them, but they no longer change the exit code. When an entry is no longer needed, libsnag says so.
 
 For copied JavaScript libraries there is [Retire.js](https://github.com/RetireJS/retire.js).
 

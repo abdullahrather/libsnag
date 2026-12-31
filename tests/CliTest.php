@@ -88,6 +88,74 @@ final class CliTest extends ProjectTestCase
         self::assertStringContainsString('No network.', $err);
     }
 
+    public function test_an_ignored_hole_is_shown_with_its_reason_but_does_not_count(): void
+    {
+        $this->add_mailer('lib/m.php');
+        $this->answer = self::HOLE;
+        $this->write('libsnag.json', '{"ignore": [{"hole": "CVE-2016-1", "reason": "Fixed by hand"}]}');
+
+        [$code, $out] = $this->run_cli($this->project);
+
+        self::assertSame(0, $code);
+        self::assertSame(<<<'TEXT'
+            PHPMailer 5.2.7  no open holes
+              lib/m.php  (1 of 1 files differ from the release)
+                ignored   CVE-2016-1           Fixed by hand
+
+            1 copied library with 0 known holes in 1 PHP file. 1 hole is ignored.
+
+            TEXT, $out);
+        self::assertStringNotContainsString('CVE-2016-1', $this->run_cli('--format=sarif', $this->project)[1]);
+    }
+
+    public function test_a_hole_ignored_in_one_place_still_counts_in_another(): void
+    {
+        $this->add_mailer('lib/m.php');
+        $this->add_mailer('library/m.php');
+        $this->answer = self::HOLE;
+        $this->write('libsnag.json', '{"ignore": [{"hole": "cve-2016-1", "file": "./lib", "reason": "Fixed by hand"}]}');
+
+        [$code, $out] = $this->run_cli($this->project);
+
+        self::assertSame(1, $code);
+        self::assertMatchesRegularExpression('~1 known hole\n  library/m\.php .*\n.*critical~', $out);
+        self::assertMatchesRegularExpression('~no open holes\n  lib/m\.php ~', $out);
+        self::assertStringContainsString('2 copied libraries with 1 known hole', $out);
+    }
+
+    public function test_says_when_an_exception_is_not_needed_any_more(): void
+    {
+        $this->write('libsnag.json', '{"ignore": [{"hole": "CVE-1", "file": "old/m.php", "reason": "x"}]}');
+
+        self::assertStringContainsString('libsnag.json ignores CVE-1 in old/m.php, which was not found. The entry can go.', $this->run_cli($this->project)[1]);
+
+        $this->add_mailer('old/m.php');
+        $this->answer = '';
+        self::assertStringNotContainsString('can go', $this->run_cli($this->project)[1], 'Without the database nobody knows.');
+    }
+
+    #[DataProvider('wrongExceptions')]
+    public function test_an_exception_it_does_not_understand_is_an_error(string $json): void
+    {
+        $this->write('libsnag.json', $json);
+
+        [$code, $out, $err] = $this->run_cli($this->project);
+
+        self::assertSame([2, ''], [$code, $out]);
+        self::assertStringContainsString('libsnag.json', $err);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function wrongExceptions(): iterable
+    {
+        yield 'no JSON' => ['{ignore}'];
+        yield 'another key' => ['{"ignored": []}'];
+        yield 'no reason' => ['{"ignore": [{"hole": "CVE-1"}]}'];
+        yield 'an empty reason' => ['{"ignore": [{"hole": "CVE-1", "reason": " "}]}'];
+        yield 'a misspelled key' => ['{"ignore": [{"hole": "CVE-1", "reason": "x", "path": "lib"}]}'];
+        yield 'text instead of an entry' => ['{"ignore": ["CVE-1"]}'];
+    }
+
     public function test_json(): void
     {
         $this->add_mailer('lib/m.php');
@@ -104,10 +172,12 @@ final class CliTest extends ProjectTestCase
                 'newestVersion' => null,
                 'copies' => [['file' => 'lib/m.php', 'certainty' => 'different', 'explanation' => '1 of 1 files differ from the release']],
                 'holes' => [['id' => 'CVE-2016-1', 'severity' => 'critical', 'summary' => 'Remote code execution', 'fixedIn' => '5.2.18']],
+                'ignored' => [],
                 'updateTo' => '5.2.18',
             ]],
             'phpFiles' => 1,
             'managedByComposer' => 0,
+            'unusedExceptions' => [],
             'errors' => [],
         ], json_decode($out, true));
     }
