@@ -273,6 +273,13 @@ final class CliTest extends ProjectTestCase
         self::assertSame(2, $this->run_cli($this->project, $this->project)[0]);
     }
 
+    public function test_after_two_dashes_comes_the_folder(): void
+    {
+        self::assertStringContainsString('There is no folder "--help".', $this->run_cli('--', '--help')[2]);
+        self::assertSame(0, $this->run_cli('--format=json', '--', $this->project)[0]);
+        self::assertSame(2, $this->run_cli('--', $this->project, $this->project)[0]);
+    }
+
     public function test_help_and_version(): void
     {
         self::assertStringContainsString('Usage: libsnag', $this->run_cli('--help')[1]);
