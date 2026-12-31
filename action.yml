@@ -1,0 +1,86 @@
+name: libsnag
+description: Finds PHP libraries that were copied into a project by hand and have known security holes.
+author: Abdullah Rather
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  folder:
+    description: The folder to check.
+    default: .
+  security-tab:
+    description: Set to true to show the results in the repository's Security tab. The job needs the permission security-events write.
+  comment:
+    description: Set to true to comment on the pull request. The job needs the permission pull-requests write.
+
+outputs:
+  sarif:
+    description: The path of the results as SARIF.
+    value: ${{ steps.check.outputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install libsnag
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        if ! php -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);'; then
+          echo "::error::libsnag needs PHP 8.3 or newer. Give it a job of its own if your project needs an older one: your code is only read, never run."
+          exit 1
+        fi
+        composer install --no-dev --no-interaction --no-progress --no-scripts --no-plugins --quiet
+
+    - name: Look for copied libraries
+      id: check
+      shell: bash
+      env:
+        FOLDER: ${{ inputs.folder }}
+        LIBSNAG: ${{ github.action_path }}/bin/libsnag
+      run: |
+        out=$(mktemp -d "$RUNNER_TEMP/libsnag-XXXXXX")
+        code=0
+        php "$LIBSNAG" -- "$FOLDER" > "$out/report.txt" 2>&1 || code=$?
+        cat "$out/report.txt"
+        php "$LIBSNAG" --format=sarif -- "$FOLDER" > "$out/libsnag.sarif" 2> /dev/null || true
+        if [ -s "$out/libsnag.sarif" ]; then echo "sarif=$out/libsnag.sarif" >> "$GITHUB_OUTPUT"; fi
+        {
+          echo '### libsnag'
+          echo '<pre>'
+          sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/^$/\&nbsp;/' "$out/report.txt"
+          echo '</pre>'
+        } > "$out/report.md"
+        cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
+        echo "report=$out/report.md" >> "$GITHUB_OUTPUT"
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        exit "$code"
+
+    - name: Show the results in the Security tab
+      if: always() && inputs.security-tab == 'true' && steps.check.outputs.sarif
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ steps.check.outputs.sarif }}
+        category: libsnag
+
+    - name: Comment on the pull request
+      if: always() && inputs.comment == 'true' && github.event.pull_request && steps.check.outputs.report
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+        FOLDER: ${{ inputs.folder }}
+        REPORT: ${{ steps.check.outputs.report }}
+        CODE: ${{ steps.check.outputs.code }}
+      run: |
+        mark="<!-- libsnag: ${FOLDER//-->/} -->"
+        # One comment for all pushes: it is written once there is something to say, and then kept up to date.
+        old=$(MARK="$mark" gh api "$COMMENTS" --paginate --jq '.[] | select(.user.type == "Bot" and (.body | startswith(env.MARK))) | .id' | head -n 1) || true
+        if [ "$CODE" = 0 ] && [ -z "$old" ]; then exit 0; fi
+        # GitHub takes at most 65,536 characters.
+        body="$mark"$'\n'"$(head -c 60000 "$REPORT")"
+        if [ -n "$old" ]; then
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$old" -f body="$body" --silent
+        else
+          gh api "$COMMENTS" -f body="$body" --silent
+        fi || echo "::warning::libsnag could not comment. The job needs the permission \"pull-requests: write\", which pull requests from forks don't get."

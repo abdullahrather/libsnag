@@ -46,6 +46,33 @@ For other programs there is `--format=json`. `--format=sarif` writes what GitHub
 
 **What leaves your computer:** the names and versions of the libraries found, sent to the public [OSV database](https://osv.dev). No code, no file names.
 
+## In GitHub Actions
+
+```yaml
+name: Copied libraries
+on:
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1' # new holes become known without a change in your code
+
+permissions:
+  contents: read
+  security-events: write # for the Security tab
+  pull-requests: write # for the comment
+
+jobs:
+  libsnag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: abdullahrather/libsnag@v0
+        with:
+          security-tab: true
+          comment: true
+```
+
+The job fails when there are known holes. `folder` checks only a part of the repository. The Security tab is free for public repositories; private ones need a paid GitHub plan for it, so leave out `security-tab` there and use the comment.
+
 ## Libraries it knows
 
 PHPMailer, dompdf, TCPDF, mPDF, PHPExcel, PhpSpreadsheet, Smarty, FPDI, HTML Purifier, SimplePie, Swift Mailer, CodeIgniter, Twig, Guzzle and phpseclib.

@@ -81,3 +81,36 @@ jobs:
           cat "$RUNNER_TEMP/out"
           test "$code" = 1
           grep CVE-2016-10033 "$RUNNER_TEMP/out"
+
+  action:
+    name: The action
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: A project with a copy
+        run: |
+          mkdir -p "shop & co/lib"
+          cat > "shop & co/lib/mail.php" <<'PHP'
+          <?php
+          class PHPMailer {
+            public $Version = "5.2.7";
+            public function addAddress() {}
+          }
+          PHP
+      - uses: ./
+        id: libsnag
+        continue-on-error: true
+        with:
+          folder: shop & co
+      - name: It fails and says why
+        env:
+          OUTCOME: ${{ steps.libsnag.outcome }}
+          SARIF: ${{ steps.libsnag.outputs.sarif }}
+        run: |
+          test "$OUTCOME" = failure
+          jq -e '.runs[0].results[] | select(.ruleId == "CVE-2016-10033") | .locations[0].physicalLocation.artifactLocation.uri == "shop%20%26%20co/lib/mail.php"' "$SARIF"
+      - name: Without a copy it passes
+        uses: ./
+        with:
+          folder: src
