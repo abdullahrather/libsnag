@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/abdullahrather/libsnag/actions/workflows/ci.yml/badge.svg)](https://github.com/abdullahrather/libsnag/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/abdullahrather/libsnag)](https://github.com/abdullahrather/libsnag/releases/latest)
+[![Packagist](https://img.shields.io/packagist/v/abdullahrather/libsnag)](https://packagist.org/packages/abdullahrather/libsnag)
 [![License: MIT](https://img.shields.io/github/license/abdullahrather/libsnag)](./LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/abdullahrather/libsnag)](https://github.com/abdullahrather/libsnag/commits/main)
 
@@ -30,6 +31,13 @@ You need PHP 8.3 or newer. The project you check can be much older: its files ar
 ```bash
 curl -LO https://github.com/abdullahrather/libsnag/releases/latest/download/libsnag.phar
 php libsnag.phar path/to/project
+```
+
+Or with Composer:
+
+```bash
+composer global require abdullahrather/libsnag
+libsnag path/to/project
 ```
 
 The exit code is 0 when nothing was found, 1 for known holes, and 2 when something could not be checked.
