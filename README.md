@@ -1,4 +1,4 @@
-# libsnag
+# <img src="assets/logo.svg" width="40" alt=""> libsnag
 
 [![CI](https://github.com/abdullahrather/libsnag/actions/workflows/ci.yml/badge.svg)](https://github.com/abdullahrather/libsnag/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/abdullahrather/libsnag)](https://github.com/abdullahrather/libsnag/releases/latest)
