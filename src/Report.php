@@ -15,7 +15,7 @@ final readonly class Report
      * @param  list<Finding>  $findings  the worst first
      * @param  list<string>  $errors  what could not be checked
      */
-    private function __construct(private ScanResult $scan, public array $findings, public array $errors) {}
+    private function __construct(public ScanResult $scan, public array $findings, public array $errors) {}
 
     public static function of(ScanResult $scan, Osv $osv): self
     {

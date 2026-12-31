@@ -42,6 +42,8 @@ libsnag path/to/project
 
 The exit code is 0 when nothing was found, 1 for known holes, and 2 when something could not be checked.
 
+For other programs there is `--format=json`. `--format=sarif` writes what GitHub shows in its Security tab, next to Dependabot's alerts.
+
 **What leaves your computer:** the names and versions of the libraries found, sent to the public [OSV database](https://osv.dev). No code, no file names.
 
 ## Libraries it knows
