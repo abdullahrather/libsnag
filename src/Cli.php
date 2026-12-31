@@ -36,7 +36,18 @@ final readonly class Cli
     {
         $folder = null;
         $format = 'text';
+        $onlyFolder = false;
         foreach ($arguments as $argument) {
+            if ($argument === '--' && ! $onlyFolder) {
+                $onlyFolder = true;
+
+                continue;
+            }
+            if ($onlyFolder && $folder === null) {
+                $folder = $argument;
+
+                continue;
+            }
             if ($argument === '-h' || $argument === '--help') {
                 fwrite($this->out, self::HELP);
 

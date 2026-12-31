@@ -75,4 +75,9 @@ jobs:
         if: steps.version.outputs.next
         env:
           NEXT: ${{ steps.version.outputs.next }}
-        run: gh release create "v$NEXT" libsnag.phar --target "$GITHUB_SHA" --title "v$NEXT" --generate-notes
+        run: |
+          gh release create "v$NEXT" libsnag.phar --target "$GITHUB_SHA" --title "v$NEXT" --generate-notes
+          # v0, v1 and so on always lead to the newest version of that line, for workflows that use the action.
+          major="tags/v${NEXT%%.*}"
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/$major" -f sha="$GITHUB_SHA" -F force=true ||
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/$major" -f sha="$GITHUB_SHA"
