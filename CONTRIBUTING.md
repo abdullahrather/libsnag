@@ -28,6 +28,10 @@ bin/libsnag path/to/project
 
 Titles follow [Conventional Commits](https://www.conventionalcommits.org/), such as `fix: read the version of dompdf 0.5`. Pull requests are squash-merged, so the title becomes the commit on `main`.
 
+## Releases
+
+Every merged pull request becomes a release by itself. The maintainer adds the label `release:minor`, `release:major` or `skip-release` where needed.
+
 ## Code of conduct
 
 Taking part means following the [code of conduct](CODE_OF_CONDUCT.md).

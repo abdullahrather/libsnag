@@ -49,3 +49,34 @@ jobs:
       - run: vendor/bin/pint --test
       - run: vendor/bin/phpstan analyse --no-progress
       - run: composer audit
+
+  phar:
+    name: The PHAR works
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: box
+      - run: composer install --no-dev --no-interaction --no-progress --classmap-authoritative
+        env:
+          COMPOSER_ROOT_VERSION: 9.9.9
+      - run: box compile --no-interaction
+      - name: Finds a copy and looks it up
+        run: |
+          test "$(php libsnag.phar --version)" = "libsnag 9.9.9"
+          mkdir -p "$RUNNER_TEMP/shop/lib"
+          cat > "$RUNNER_TEMP/shop/lib/mail.php" <<'PHP'
+          <?php
+          class PHPMailer {
+            public $Version = "5.2.7";
+            public function addAddress() {}
+          }
+          PHP
+          code=0; php libsnag.phar "$RUNNER_TEMP/shop" > "$RUNNER_TEMP/out" || code=$?
+          cat "$RUNNER_TEMP/out"
+          test "$code" = 1
+          grep CVE-2016-10033 "$RUNNER_TEMP/out"
