@@ -11,9 +11,10 @@ final readonly class Cli
     private const string HELP = <<<'TEXT'
         Finds PHP libraries that were copied into a project by hand and have known security holes.
 
-        Usage: libsnag [folder]
+        Usage: libsnag [--format=text|json|sarif] [folder]
 
           folder         the project to look at (default: the current folder)
+          --format       text to read (default), json as data, or sarif for GitHub's Security tab
           -h, --help     show this help
           -V, --version  show the version
 
@@ -33,6 +34,7 @@ final readonly class Cli
     public function run(array $arguments): int
     {
         $folder = null;
+        $format = 'text';
         foreach ($arguments as $argument) {
             if ($argument === '-h' || $argument === '--help') {
                 fwrite($this->out, self::HELP);
@@ -40,9 +42,14 @@ final readonly class Cli
                 return 0;
             }
             if ($argument === '-V' || $argument === '--version') {
-                fwrite($this->out, 'libsnag '.InstalledVersions::getPrettyVersion('abdullahrather/libsnag')."\n");
+                fwrite($this->out, 'libsnag '.self::version()."\n");
 
                 return 0;
+            }
+            if (preg_match('/^--format=(text|json|sarif)$/', $argument, $match) === 1) {
+                $format = $match[1];
+
+                continue;
             }
             if ($folder !== null || str_starts_with($argument, '-')) {
                 return $this->fail("I don't know \"$argument\". See libsnag --help.");
@@ -55,12 +62,21 @@ final readonly class Cli
         }
 
         $report = Report::of(Scanner::scan($folder), $this->osv);
-        fwrite($this->out, $report->text($this->colours));
+        fwrite($this->out, match ($format) {
+            'json' => Export::json($report),
+            'sarif' => Export::sarif($report, $folder, self::version()),
+            default => $report->text($this->colours),
+        });
         foreach ($report->errors as $error) {
             $this->fail($error);
         }
 
         return $report->errors !== [] ? 2 : ($report->holes() > 0 ? 1 : 0);
+    }
+
+    private static function version(): string
+    {
+        return ltrim((string) InstalledVersions::getPrettyVersion('abdullahrather/libsnag'), 'v');
     }
 
     private function fail(string $message): int

@@ -87,6 +87,68 @@ final class CliTest extends ProjectTestCase
         self::assertStringContainsString('No network.', $err);
     }
 
+    public function test_json(): void
+    {
+        $this->add_mailer('lib/m.php');
+        $this->answer = self::HOLE;
+
+        [$code, $out] = $this->run_cli('--format=json', $this->project);
+
+        self::assertSame(1, $code);
+        self::assertSame([
+            'libraries' => [[
+                'package' => 'phpmailer/phpmailer',
+                'name' => 'PHPMailer',
+                'version' => '5.2.7',
+                'newestVersion' => null,
+                'copies' => [['file' => 'lib/m.php', 'certainty' => 'different', 'explanation' => '1 of 1 files differ from the release']],
+                'holes' => [['id' => 'CVE-2016-1', 'severity' => 'critical', 'summary' => 'Remote code execution', 'fixedIn' => '5.2.18']],
+                'updateTo' => '5.2.18',
+            ]],
+            'phpFiles' => 1,
+            'managedByComposer' => 0,
+            'errors' => [],
+        ], json_decode($out, true));
+    }
+
+    public function test_sarif_for_github(): void
+    {
+        $this->add_mailer('lib/m 1.php');
+        $this->add_mailer('old/m.php');
+        $this->answer = self::HOLE;
+        $before = (string) getcwd();
+        chdir(dirname($this->project));
+
+        try {
+            [$code, $out] = $this->run_cli('--format=sarif', './'.basename($this->project).'/');
+        } finally {
+            chdir($before);
+        }
+
+        self::assertSame(1, $code);
+        /** @var array{runs: list<array{tool: array{driver: array{rules: list<array<string, mixed>>}}, results: list<array{ruleId: string, level: string, message: array{text: string}, locations: list<array<string, array<string, array<string, mixed>>>>}>}>} $sarif */
+        $sarif = json_decode($out, true);
+        [$run] = $sarif['runs'];
+        self::assertSame(['CVE-2016-1'], array_column($run['tool']['driver']['rules'], 'id'));
+        self::assertSame(['tags' => ['security'], 'security-severity' => '9.5'], $run['tool']['driver']['rules'][0]['properties'] ?? null);
+        self::assertCount(2, $run['results']);
+        self::assertSame('error', $run['results'][0]['level']);
+        self::assertSame('This is a copy of PHPMailer 5.2.7 (1 of 1 files differ from the release) with a known hole: Remote code execution. It is fixed in 5.2.18.', $run['results'][0]['message']['text']);
+        self::assertSame(basename($this->project).'/lib/m%201.php', $run['results'][0]['locations'][0]['physicalLocation']['artifactLocation']['uri']);
+    }
+
+    public function test_sarif_says_what_could_not_be_checked(): void
+    {
+        $this->add_mailer('lib/m.php');
+        $this->answer = '';
+
+        [$code, $out] = $this->run_cli('--format=sarif', $this->project);
+
+        self::assertSame(2, $code);
+        self::assertStringContainsString('"executionSuccessful": false', $out);
+        self::assertStringContainsString('No network.', $out);
+    }
+
     public function test_an_empty_project(): void
     {
         self::assertSame([0, "No copied libraries that libsnag knows in 0 PHP files.\n", ''], $this->run_cli($this->project));
@@ -106,6 +168,7 @@ final class CliTest extends ProjectTestCase
     {
         self::assertSame(2, $this->run_cli("$this->project/missing")[0]);
         self::assertStringContainsString('There is no folder', $this->run_cli("$this->project/missing")[2]);
+        self::assertStringContainsString('--format=xml', $this->run_cli('--format=xml')[2]);
         self::assertStringContainsString('--what', $this->run_cli('--what')[2]);
         self::assertSame(2, $this->run_cli($this->project, $this->project)[0]);
     }
