@@ -6,6 +6,7 @@ namespace Libsnag\Tests;
 
 use Libsnag\Cli;
 use Libsnag\Osv;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
 final class CliTest extends ProjectTestCase
@@ -109,6 +110,35 @@ final class CliTest extends ProjectTestCase
             'managedByComposer' => 0,
             'errors' => [],
         ], json_decode($out, true));
+    }
+
+    #[DataProvider('folders')]
+    public function test_sarif_names_files_from_the_current_folder(string $here, string $folder, string $expected): void
+    {
+        $this->add_mailer('repo/lib/m.php');
+        $this->write('repo/docs/x.txt', '');
+        $this->answer = self::HOLE;
+        $before = (string) getcwd();
+        chdir("$this->project/$here");
+
+        try {
+            $out = $this->run_cli('--format=sarif', str_replace('PROJECT', $this->project, $folder))[1];
+        } finally {
+            chdir($before);
+        }
+
+        self::assertStringContainsString('"uri": "'.$expected.'"', $out);
+    }
+
+    /** @return iterable<string, array{string, string, string}> */
+    public static function folders(): iterable
+    {
+        yield 'the current folder' => ['repo', '.', 'lib/m.php'];
+        yield 'a folder in it' => ['repo', './lib/', 'lib/m.php'];
+        yield 'an absolute path' => ['repo', 'PROJECT/repo', 'lib/m.php'];
+        yield 'an absolute path to a folder in it' => ['repo', 'PROJECT/repo/lib', 'lib/m.php'];
+        yield 'a way over the parent folder' => ['repo/docs', '../../repo', 'lib/m.php'];
+        yield 'a folder outside' => ['repo/docs', '../lib', 'm.php'];
     }
 
     public function test_sarif_for_github(): void

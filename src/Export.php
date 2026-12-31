@@ -42,7 +42,7 @@ final class Export
     public static function sarif(Report $report, string $folder, string $version): string
     {
         // GitHub needs the way from the top of the repository, where the tool is started.
-        $folder = trim((string) preg_replace('~^(\./)+|^\.$~', '', str_replace('\\', '/', $folder)), '/');
+        $folder = self::fromHere($folder);
         $rules = [];
         $results = [];
         foreach ($report->findings as $finding) {
@@ -86,6 +86,15 @@ final class Export
                 'results' => $results,
             ]],
         ]);
+    }
+
+    /** The way from the current folder, "" if the folder lies outside of it: then the paths start in the folder itself. */
+    private static function fromHere(string $folder): string
+    {
+        $here = rtrim(str_replace('\\', '/', (string) realpath('.')), '/').'/';
+        $folder = rtrim(str_replace('\\', '/', (string) realpath($folder)), '/').'/';
+
+        return str_starts_with($folder, $here) ? substr($folder, strlen($here), -1) : '';
     }
 
     /** @param array<string, mixed> $data */
