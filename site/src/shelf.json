@@ -1,0 +1,89 @@
+[
+    {
+        "name": "PHPMailer",
+        "version": "5.2.24",
+        "holes": 4,
+        "worst": {
+            "id": "CVE-2021-3603",
+            "severity": "high",
+            "summary": "PHPMailer untrusted code may be run from an overridden address validator"
+        },
+        "update": "6.5.0"
+    },
+    {
+        "name": "Twig",
+        "version": "3.28.0",
+        "holes": 0,
+        "worst": null,
+        "update": null
+    },
+    {
+        "name": "dompdf",
+        "version": "0.6.1",
+        "holes": 17,
+        "worst": {
+            "id": "CVE-2023-23924",
+            "severity": "critical",
+            "summary": "Dompdf vulnerable to URI validation failure on SVG parsing"
+        },
+        "update": "3.1.6"
+    },
+    {
+        "name": "TCPDF",
+        "version": "6.2.13",
+        "holes": 8,
+        "worst": {
+            "id": "CVE-2018-17057",
+            "severity": "critical",
+            "summary": "TCPDF vulnerable to attackers triggering deserialization of arbitrary data"
+        },
+        "update": "6.8.0"
+    },
+    {
+        "name": "Smarty",
+        "version": "3.1.13",
+        "holes": 14,
+        "worst": {
+            "id": "CVE-2021-26120",
+            "severity": "critical",
+            "summary": "PHP Code Injection by malicious function name in smarty"
+        },
+        "update": "4.5.7"
+    },
+    {
+        "name": "mPDF",
+        "version": "8.4.0",
+        "holes": 0,
+        "worst": null,
+        "update": null
+    },
+    {
+        "name": "PHPExcel",
+        "version": "1.8.0",
+        "holes": 22,
+        "worst": {
+            "id": "CVE-2024-56409",
+            "severity": "high",
+            "summary": "PhpSpreadsheet allows unauthorized Reflected XSS in Currency.php file"
+        },
+        "update": null
+    },
+    {
+        "name": "FPDI",
+        "version": "2.6.12",
+        "holes": 0,
+        "worst": null,
+        "update": null
+    },
+    {
+        "name": "phpseclib",
+        "version": "2.0.4",
+        "holes": 9,
+        "worst": {
+            "id": "CVE-2026-44167",
+            "severity": "high",
+            "summary": "phpseclib has a CVE-2024-27355 mitigation bypass — OID amplification DoS in ASN1::decodeOID()"
+        },
+        "update": "3.0.57"
+    }
+]
