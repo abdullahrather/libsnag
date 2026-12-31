@@ -8,15 +8,18 @@ namespace Libsnag;
 final readonly class Finding
 {
     /**
-     * @param  non-empty-list<string>  $files
+     * @param  non-empty-list<Copy>  $copies
      * @param  list<Vulnerability>|null  $holes  the worst first; null if they could not be looked up
      */
     public function __construct(
-        public Library $library,
-        public ?string $version,
-        public array $files,
+        public array $copies,
         public ?array $holes,
     ) {}
+
+    public function name(): string
+    {
+        return $this->copies[0]->library->name.' '.$this->copies[0]->identity->label();
+    }
 
     /** The first version in which all holes are closed, null if there is nothing to close or not all have a fix. */
     public function update(): ?string

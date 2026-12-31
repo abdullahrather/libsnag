@@ -42,7 +42,7 @@ abstract class ProjectTestCase extends TestCase
     /** @return list<string> such as "phpmailer/phpmailer 5.2.7" */
     protected function found(): array
     {
-        return array_map(fn (Copy $copy): string => $copy->library->package.' '.($copy->version ?? '?'), $this->scan()->copies);
+        return array_map(fn (Copy $copy): string => $copy->library->package.' '.($copy->identity->version ?? '?'), $this->scan()->copies);
     }
 
     private static function delete(string $path): void

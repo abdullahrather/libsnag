@@ -1,0 +1,340 @@
+{
+"versions": [
+"1.7.8rc1",
+"1.7.8rc2",
+"1.7.8rc3",
+"1.7.8",
+"1.7.9-rc1",
+"1.7.9",
+"1.8.0rc1",
+"1.8.0rc2",
+"1.8.0rc3",
+"1.8.0rc4",
+"1.8.0",
+"1.8.1",
+"1.8.2"
+],
+"files": {
+"PHPExcel.php": {
+"5c0cbc23e4": "0",
+"865cd7f43e": "1-3",
+"d21285b561": "4-5",
+"3c67274114": "6",
+"ddd52bdaa4": "7-10",
+"af92495311": "11",
+"9e8bdde7b7": "12"
+},
+"PHPExcel/Autoloader.php": {
+"1905deaa1a": "0",
+"3066c57858": "1-3",
+"181380004c": "4-10",
+"eb58fd642e": "11",
+"28f7466eb8": "12"
+},
+"PHPExcel/CachedObjectStorage/APC.php": {
+"a2ff978ec8": "0-3",
+"b54b1c0867": "4-5",
+"472ed3b7af": "6-11",
+"380cc9c8bd": "12"
+},
+"PHPExcel/CachedObjectStorage/CacheBase.php": {
+"ffcf43ec36": "0",
+"1ed1b23e50": "1-3",
+"60e9ddb001": "4",
+"7947b65226": "5",
+"36cbe8f482": "6-10",
+"f717fe6995": "11",
+"5c8d417999": "12"
+},
+"PHPExcel/CachedObjectStorage/DiscISAM.php": {
+"e75c03ccc8": "0-3",
+"a40e248dda": "4-5",
+"fd81a0af1a": "6-10",
+"c33cf04831": "11",
+"c720f97471": "12"
+},
+"PHPExcel/CachedObjectStorage/ICache.php": {
+"34526adecf": "0-12"
+},
+"PHPExcel/CachedObjectStorage/Igbinary.php": {
+"95d4f2fbb1": "0-3",
+"1c82762be5": "4-5",
+"1dc2023eca": "6-11",
+"b91ec8eefc": "12"
+},
+"PHPExcel/CachedObjectStorage/Memcache.php": {
+"df49a7a348": "0-3",
+"7f9791b134": "4-5",
+"8a895515ec": "6-11",
+"96a17044ab": "12"
+},
+"PHPExcel/CachedObjectStorage/MemoryGZip.php": {
+"246dd947e0": "0-3",
+"08ee75781e": "4-5",
+"114857ce1d": "6-11",
+"d69ea56e4c": "12"
+},
+"PHPExcel/CachedObjectStorage/MemorySerialized.php": {
+"3c125149fe": "0-3",
+"e5365abf49": "4-5",
+"07f4326a7a": "6-11",
+"6a05d6cef2": "12"
+},
+"PHPExcel/CachedObjectStorage/PHPTemp.php": {
+"79b12ca2c8": "0-3",
+"9baa278574": "4-5",
+"004471544c": "6-10",
+"ef594b257d": "11",
+"239c240987": "12"
+},
+"PHPExcel/CachedObjectStorage/SQLite.php": {
+"37fe307ac6": "0-3",
+"6713569599": "4",
+"6aa3829b14": "5",
+"a03f2c5fbd": "6-11",
+"844a7708e9": "12"
+},
+"PHPExcel/CachedObjectStorage/SQLite3.php": {
+"bce0ef4dd8": "0",
+"c35b0d077b": "1-3",
+"fdc5be9906": "4-5",
+"5c4a137a00": "6-11",
+"8cac080559": "12"
+},
+"PHPExcel/CachedObjectStorage/Wincache.php": {
+"3ffc5a2338": "0-3",
+"ec82164ddd": "4-5",
+"25bc2a4557": "6-11",
+"acbada045b": "12"
+},
+"PHPExcel/CachedObjectStorageFactory.php": {
+"936c1f3989": "0",
+"d029702978": "1-3",
+"a002a7aca3": "4-11",
+"101ddc2c34": "12"
+},
+"PHPExcel/Calculation.php": {
+"0a93bcaad2": "0-1",
+"d3ce899541": "2",
+"b615e8cb38": "3",
+"16cc8f496b": "4",
+"88a1160a26": "5",
+"4bc3042186": "6",
+"a6ea4f1aa1": "7-10",
+"05a98b7fa7": "11",
+"8c5c009c29": "12"
+},
+"PHPExcel/Calculation/DateTime.php": {
+"6a45320124": "0-3",
+"bc37e9d254": "4-10",
+"eef4c5dd8b": "11",
+"2e4d7b8490": "12"
+},
+"PHPExcel/Calculation/Functions.php": {
+"d31a7f8ed6": "0-4",
+"d71a07aee7": "5",
+"34b274f373": "6-8",
+"0268dd8270": "9-10",
+"d059b44b2e": "11",
+"a151c7a17d": "12"
+},
+"PHPExcel/Calculation/MathTrig.php": {
+"4c4a4d7d23": "0-3",
+"b401e395ec": "4-5",
+"2c524b71eb": "6-10",
+"e6bc08849b": "11",
+"7a0b75fa38": "12"
+},
+"PHPExcel/Calculation/TextData.php": {
+"51a4bee096": "0-3",
+"ca4bb041de": "4-5",
+"6caae450ae": "6-10",
+"f2fb376eff": "11",
+"4e2b64706d": "12"
+},
+"PHPExcel/Cell.php": {
+"8b0f856887": "0-3",
+"0945db99ca": "4",
+"f53d0abe35": "5",
+"8990feda19": "6-10",
+"5f22b10ca9": "11",
+"f1e15d71c0": "12"
+},
+"PHPExcel/Cell/AdvancedValueBinder.php": {
+"863cbda2d4": "0-2",
+"a0aa54cb57": "3",
+"0a3a3b871d": "4-5",
+"2a704c7367": "6-11",
+"1a3b3062fa": "12"
+},
+"PHPExcel/Cell/DefaultValueBinder.php": {
+"7e4a4541cb": "0-3",
+"e7c26014b4": "4-10",
+"66a668f29e": "11-12"
+},
+"PHPExcel/Chart.php": {
+"9de7762443": "0-10",
+"4248fdc326": "11",
+"afe6f22051": "12"
+},
+"PHPExcel/Chart/Renderer/jpgraph.php": {
+"f833a1ff3b": "0-2",
+"bdad6c4873": "3",
+"d52ccfaedc": "4-5",
+"e5da1ca6f1": "6-10",
+"a17f8d49be": "11",
+"b791ba5dc5": "12"
+},
+"PHPExcel/Reader/Excel2003XML.php": {
+"8f0639d733": "0-3",
+"a92b3bec71": "4",
+"602b9b7554": "5-6",
+"1382d28293": "7-10",
+"6b84526b97": "11",
+"605c913ab5": "12"
+},
+"PHPExcel/Reader/Excel2007.php": {
+"430234501b": "0",
+"82c71dc340": "1",
+"a8888ad709": "2",
+"4ec3f24644": "3",
+"adcaffb7e0": "4",
+"a241ce91a5": "5",
+"5196ecbe0f": "6",
+"aa047b6358": "7-8",
+"78b47327b9": "9",
+"0d111a0499": "10",
+"c7f947d598": "11",
+"9eac8221c4": "12"
+},
+"PHPExcel/Reader/Excel2007/Chart.php": {
+"81cbc8e441": "0-1",
+"f6c20d5109": "2-3",
+"3ee7f8b5ef": "4-11",
+"e9c5a36326": "12"
+},
+"PHPExcel/Reader/Excel5.php": {
+"b2bf072223": "0-2",
+"4a7d114d70": "3",
+"bce57cde06": "4-5",
+"355d72e490": "6-10",
+"043fe4a069": "11",
+"8064c3c7d5": "12"
+},
+"PHPExcel/Reader/Gnumeric.php": {
+"4f790d3631": "0-2",
+"6def9db062": "3",
+"43f5fe9748": "4-5",
+"a0349f24eb": "6",
+"b761a6aabe": "7-10",
+"e350a85803": "11",
+"d3c2d41c1b": "12"
+},
+"PHPExcel/Reader/HTML.php": {
+"2d4726b595": "0",
+"a0586347c3": "1-3",
+"582bf548f5": "4",
+"17b70c6d02": "5",
+"d8671ab9c2": "6-7",
+"5fcdfb5027": "8-10",
+"55dcdfaa97": "11",
+"2e090a4e33": "12"
+},
+"PHPExcel/Reader/OOCalc.php": {
+"5f8bacf5ae": "0",
+"0b337bbe15": "1-2",
+"a510e009e6": "3",
+"f8a8477177": "4-5",
+"7242e78dc5": "6",
+"1eeb2ea884": "7-8",
+"382859dc61": "9-10",
+"28173976af": "11",
+"6d79926dd9": "12"
+},
+"PHPExcel/Settings.php": {
+"7643c42a9c": "0",
+"a1a202518b": "1-6",
+"be87e1b138": "7-10",
+"85f97b3865": "11",
+"d5abc9d19d": "12"
+},
+"PHPExcel/Worksheet.php": {
+"83be46cd9a": "0",
+"59dbc199fc": "1-3",
+"449b5ac919": "4",
+"d8386f92c9": "5",
+"fa72da886b": "6",
+"3b852c3cfb": "7-10",
+"89490ef5d9": "11",
+"97c9474129": "12"
+},
+"PHPExcel/Worksheet/AutoFilter.php": {
+"21591742e0": "0",
+"6739e75847": "1-4",
+"a59fb15627": "5-10",
+"50c2fb4f74": "11",
+"0d766e28b3": "12"
+},
+"PHPExcel/Worksheet/RowDimension.php": {
+"2fd258c788": "0-1",
+"fd923aa27f": "2-3",
+"7c6bdc9469": "4-10",
+"90fb145b01": "11",
+"7aa4920708": "12"
+},
+"PHPExcel/Writer/Excel2007/Chart.php": {
+"d7a86ed87b": "0-1",
+"31660ceb94": "2-3",
+"37c7589e2f": "4-5",
+"0d41dccb7a": "6-10",
+"94da63415b": "11",
+"d077dc9f50": "12"
+},
+"PHPExcel/Writer/Excel2007/Style.php": {
+"eac804f122": "0",
+"5c6cc5f56f": "1-5",
+"f8b6e68193": "6-10",
+"7fe6758011": "11",
+"138c373f85": "12"
+},
+"PHPExcel/Writer/Excel2007/Worksheet.php": {
+"076e639e2c": "0-1",
+"d71217b236": "2-3",
+"d5efe4fed1": "4-5",
+"8b0c49a6f9": "6-10",
+"d4a9a56167": "11",
+"54d93ee77d": "12"
+},
+"PHPExcel/Writer/HTML.php": {
+"6ebfe83b2a": "0-1",
+"7749f366e5": "2-3",
+"25e6b930e4": "4",
+"a59365761e": "5",
+"697192734c": "6-10",
+"5a23ec6c29": "11",
+"1df032eee6": "12"
+},
+"PHPExcel/Writer/PDF/DomPDF.php": {
+"c001beefb5": "0-2",
+"3201de80f9": "3",
+"a53c47c014": "4-10",
+"54965babce": "11",
+"abc6b0fc16": "12"
+}
+},
+"between": {
+"052a403209": 3,
+"0af8a43c77": 10,
+"0dc2ac5185": 3,
+"443c877dfe": 10,
+"69a4109de4": 3,
+"6faec185f9": 3,
+"859b97308f": 3,
+"902c019b6a": 10,
+"a4cc2568a5": 3,
+"b4244acb16": 3,
+"f0fae80725": 3,
+"f5deedf452": 3,
+"f725cb569c": 3
+}
+}

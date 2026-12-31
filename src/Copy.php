@@ -11,6 +11,6 @@ final readonly class Copy
     public function __construct(
         public Library $library,
         public string $file,
-        public ?string $version,
+        public Identity $identity,
     ) {}
 }

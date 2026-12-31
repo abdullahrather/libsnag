@@ -42,8 +42,8 @@ final class CliTest extends ProjectTestCase
         self::assertSame(1, $code);
         self::assertSame(<<<'TEXT'
             PHPMailer 5.2.7  1 known hole
-              lib/m.php
-              old/m.php
+              lib/m.php  (1 of 1 files differ from the release)
+              old/m.php  (1 of 1 files differ from the release)
                 critical  CVE-2016-1           Remote code execution                                         fixed in 5.2.18
               Update to 5.2.18 or newer
 

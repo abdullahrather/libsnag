@@ -86,7 +86,8 @@ final class Scanner
             if ($this->composer->installed($library->package, $path)) {
                 $this->managed++;
             } else {
-                $this->copies[] = new Copy($library, $path, $library->version($code, "$this->root/$path"));
+                $file = "$this->root/$path";
+                $this->copies[] = new Copy($library, $path, Releases::identify($library, $file, $code, $library->version($code, $file)));
             }
         }
     }
