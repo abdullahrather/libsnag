@@ -28,7 +28,9 @@ final class Releases
         $best = $same === [] ? [] : array_keys($same, max($same), true);
         $complete = array_values(array_filter($best, fn (int $i): bool => $same[$i] === $compared[$i]));
         if ($complete !== []) {
-            if ($number !== null && in_array($number, $complete, true)) {
+            // Some releases still carry the number of the one before. The code is the same then, so the number in it says nothing.
+            $inCode = $library->version($code, '') !== null;
+            if ($number !== null && in_array($number, $complete, true) && (! $inCode || count($complete) === 1)) {
                 return new Identity(Certainty::Confirmed, $written, null, 0, $compared[$number]);
             }
             $newest = $versions[$complete[count($complete) - 1]];

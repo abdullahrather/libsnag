@@ -57,6 +57,15 @@ final class ReleasesTest extends ProjectTestCase
         self::assertSame('1.2', $this->identify(self::MAIN, self::NEW_HELPER, '1.2')->label());
     }
 
+    public function test_a_number_in_code_that_did_not_change_decides_nothing(): void
+    {
+        $library = new Library('a/mail', 'Mail', ['Mail'], ['mail.php'], versions: ["VERSION = '{v}"]);
+        $code = "<?php class Mail { const VERSION = '1.0'; }";
+        $releases = ['versions' => ['1.0', '1.1'], 'files' => ['mail.php' => [Fingerprint::of($code) => '0-1']], 'between' => []];
+
+        self::assertSame('1.0 to 1.1', Releases::identify($library, 'mail.php', $code, '1.0', $releases)->label());
+    }
+
     public function test_the_files_count_more_than_a_wrong_written_version(): void
     {
         self::assertSame('1.3', $this->identify(self::NEW_MAIN, self::NEW_HELPER, '1.0')->label());

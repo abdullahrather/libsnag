@@ -49,7 +49,7 @@ final class Libraries
                 versions: ['const VERSION\s*=\s*\'{v}', '\$version\s*=\s*\'{v}']),
 
             new Library('simplepie/simplepie', 'SimplePie', ['SimplePie'], ['SimplePie.php', 'simplepie.inc'],
-                signs: ['function set_feed_url\b'],
+                signs: ['function (set_)?feed_url\b'],
                 versions: ['SIMPLEPIE_VERSION\'\s*,\s*\'{v}', 'const VERSION\s*=\s*\'{v}', '@version\s+{v}']),
 
             new Library('swiftmailer/swiftmailer', 'Swift Mailer', ['Swift'], ['Swift.php'],
