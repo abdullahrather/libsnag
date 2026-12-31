@@ -20,24 +20,23 @@ final readonly class Report
     public static function of(ScanResult $scan, Osv $osv): self
     {
         $errors = array_map(fn (string $path): string => "Could not read: $path", $scan->unreadable);
-        $files = [];
-        $first = [];
+        $groups = [];
         foreach ($scan->copies as $copy) {
-            $key = $copy->library->package.' '.$copy->version;
-            $files[$key][] = $copy->file;
-            $first[$key] ??= $copy;
+            $groups[$copy->library->package.' '.$copy->identity->label()][] = $copy;
         }
         $findings = [];
-        foreach ($first as $key => $copy) {
+        foreach ($groups as $copies) {
+            $library = $copies[0]->library;
+            $version = $copies[0]->identity->version;
             $holes = null;
-            if ($copy->version !== null) {
+            if ($version !== null) {
                 try {
-                    $holes = $osv->vulnerabilities($copy->library->package, $copy->version);
+                    $holes = $osv->vulnerabilities($library->package, $version);
                 } catch (RuntimeException $e) {
-                    $errors[] = "Could not look up {$copy->library->name} $copy->version. ".$e->getMessage();
+                    $errors[] = "Could not look up $library->name $version. ".$e->getMessage();
                 }
             }
-            $findings[] = new Finding($copy->library, $copy->version, $files[$key], $holes);
+            $findings[] = new Finding($copies, $holes);
         }
         usort($findings, fn (Finding $a, Finding $b): int => $b->order() <=> $a->order());
 
@@ -63,15 +62,15 @@ final readonly class Report
     private function finding(Finding $finding, bool $colours): string
     {
         $paint = fn (string $code, string $text): string => $colours ? "\e[{$code}m$text\e[0m" : $text;
-        $title = $finding->library->name.' '.($finding->version ?? '(version unknown)');
-        $text = $paint('1', $title).'  '.match (true) {
-            $finding->version === null => 'no version found, so its holes could not be looked up',
+        $text = $paint('1', $finding->name()).'  '.match (true) {
+            $finding->copies[0]->identity->version === null => 'no version found, so its holes could not be looked up',
             $finding->holes === null => 'not looked up',
             $finding->holes === [] => 'no known holes',
             default => self::count(count($finding->holes), 'known hole'),
         }."\n";
-        foreach ($finding->files as $file) {
-            $text .= '  '.$paint('2', self::plain($file))."\n";
+        foreach ($finding->copies as $copy) {
+            $explanation = $copy->identity->explanation();
+            $text .= '  '.self::plain($copy->file).($explanation === '' ? '' : $paint('2', "  ($explanation)"))."\n";
         }
         foreach ($finding->holes ?? [] as $hole) {
             $text .= sprintf(

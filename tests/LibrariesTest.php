@@ -36,7 +36,7 @@ final class LibrariesTest extends ProjectTestCase
         yield 'dompdf in another place, next to the version of the project' => ['dompdf/dompdf ?', ['lib/dompdf.cls.php' => $dompdf, 'VERSION' => '3.4.0']];
 
         yield 'TCPDF' => ['tecnickcom/tcpdf 6.2.13', ['tcpdf.php' => "<?php\n// File name   : tcpdf.php\n// Version     : 6.2.13\nclass TCPDF {\n\tpublic function AddPage() {}\n\tpublic function writeHTML(\$h) {}\n}"]];
-        yield 'mPDF 6' => ['mpdf/mpdf 6.1', ['mpdf.php' => "<?php\ndefine('mPDF_VERSION','6.1');\nclass mPDF\n{\n\tfunction WriteHTML(\$h) {}\n}"]];
+        yield 'mPDF 6' => ['mpdf/mpdf 6.1.0', ['mpdf.php' => "<?php\ndefine('mPDF_VERSION','6.1');\nclass mPDF\n{\n\tfunction WriteHTML(\$h) {}\n}"]];
         yield 'mPDF 8' => ['mpdf/mpdf 8.0.10', ['src/Mpdf.php' => "<?php\nnamespace Mpdf;\nclass Mpdf implements \\Psr\\Log\\LoggerAwareInterface\n{\n\tconst VERSION = '8.0.10';\n\tpublic function WriteHTML(\$h) {}\n}"]];
         yield 'PHPExcel' => ['phpoffice/phpexcel 1.8.0', ['PHPExcel.php' => "<?php\n/**\n * @version    1.8.0, 2014-03-02\n */\nclass PHPExcel\n{\n    public function createSheet() {}\n}"]];
         yield 'PHPExcel from GitHub' => ['phpoffice/phpexcel 1.8.1', ['x/Classes/PHPExcel.php' => "<?php\n/**\n * @version    ##VERSION##, ##DATE##\n */\nclass PHPExcel\n{\n    public function createSheet() {}\n}", 'x/changelog.txt' => "**********\n* PHPExcel\n**********\n\n2015-04-30 (v1.8.1):\n- Bugfix\n\n2014-03-02 (v1.8.0):\n"]];

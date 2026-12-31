@@ -13,7 +13,7 @@ Finds PHP libraries that were copied into a project by hand and have known secur
 $ libsnag shop
 
 PHPMailer 5.2.24  4 known holes
-  lib/mail/class.phpmailer.php
+  lib/mail/class.phpmailer.php  (same code as the release)
     high      CVE-2021-3603        PHPMailer untrusted code may be run from an overridden addr…  fixed in 6.5.0
     high      CVE-2021-34551       Remote Code Execution vulnerability in PHPMailer 6.4.1 runn…  fixed in 6.5.0
     high      CVE-2020-13625       Insufficient output escaping of attachment names in PHPMail…  fixed in 6.1.6
@@ -22,8 +22,6 @@ PHPMailer 5.2.24  4 known holes
 
 1 copied library with 4 known holes in 212 PHP files.
 ```
-
-> **Early days.** Copies of dompdf and phpseclib often have no readable version yet. Comparing them with the original releases comes next.
 
 ## Use
 
@@ -42,7 +40,19 @@ The exit code is 0 when nothing was found, 1 for known holes, and 2 when somethi
 
 PHPMailer, dompdf, TCPDF, mPDF, PHPExcel, PhpSpreadsheet, Smarty, FPDI, HTML Purifier, SimplePie, Swift Mailer, CodeIgniter, Twig, Guzzle and phpseclib.
 
-It recognises them by what is in the file, so a renamed file doesn't matter. When no version is written down, it says so and doesn't guess.
+It recognises them by what is in the file, so a renamed file doesn't matter.
+
+## How sure it is of the version
+
+libsnag compares the code of a copy with all releases of the library. Comments, spacing and namespaces don't count, so copies that went through an editor or a tool like PHP-Scoper are recognised too. Each file it lists says how the version was found:
+
+| | |
+|---|---|
+| same code as the release | The files are those of the release. If several releases fit, all are named and the oldest one is looked up. |
+| 3 of 41 files differ from the release | The version is written in the copy, but someone changed files, or it is a mix of releases. |
+| taken between two releases | The code is in the library's history but was never released. The written version is looked up, or else the release before. |
+| version as written there | There is no such release to compare with. |
+| version unknown | Nothing fits, and libsnag doesn't guess. |
 
 It can't tell whether someone closed a hole by hand in the copy. Check that before you ignore a finding.
 

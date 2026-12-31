@@ -11,6 +11,7 @@ final readonly class Library
 
     /**
      * @param  list<string>  $classes  names of its main class; empty if it has none and the signs are enough
+     * @param  list<string>  $mainFiles  names of its main file in the releases
      * @param  list<string>  $signs  patterns the file must contain as well, so that a project's own class with the same name is left alone
      * @param  list<string>  $versions  patterns for the version in that file; "{v}" stands for the number
      * @param  array<string, string>  $versionFiles  where the main file lies in the library => file with the version, seen from there
@@ -19,6 +20,7 @@ final readonly class Library
         public string $package,
         public string $name,
         public array $classes,
+        public array $mainFiles,
         public array $signs = [],
         public array $versions = [],
         public array $versionFiles = [],

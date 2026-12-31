@@ -23,8 +23,9 @@ bin/libsnag path/to/project
 1. Open an issue first for anything bigger than a small fix, so we can agree on the approach.
 2. Branch from `main`, named `feat/…`, `fix/…` or `docs/…`, and keep the change to one thing.
 3. A new library goes into `src/Libraries.php`. It needs two kinds of tests in `tests/LibrariesTest.php`: an example it must find, with its version, and a similar class it must leave alone. A fix comes with a test that fails without it.
-4. Write the examples yourself, as short as possible. Don't add files of the real library.
-5. When the version isn't certain, libsnag says so. It never guesses.
+4. The new library also needs its fingerprints: add it to `SOURCES` in `tools/fingerprints.php` and run `php tools/fingerprints.php <folder for the downloads> vendor/package`. The files in `data/` are never edited by hand.
+5. Write the examples yourself, as short as possible. Don't add files of the real library.
+6. When the version isn't certain, libsnag says so. It never guesses.
 
 Titles follow [Conventional Commits](https://www.conventionalcommits.org/), such as `fix: read the version of dompdf 0.5`. Pull requests are squash-merged, so the title becomes the commit on `main`.
 
